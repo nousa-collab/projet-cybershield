@@ -1,0 +1,318 @@
+Cahier des charges CyberShield X
+Simulation de cyberattaques et coordination des réponses aux incidents
+Projet universitaire SOA • Version 1.0 • 15 octobre 2026
+1 Présentation du projet
+CyberShield X est une plateforme web qui reçoit des événements de sécurité simulés, détecte des comportements suspects, évalue leur gravité et permet à un analyste de coordonner une réponse. Le projet démontre la collaboration de services REST, SOAP et gRPC dans un processus complet et traçable.
+Le système représente une entreprise virtuelle composée de comptes utilisateurs et de ressources informatiques. Un générateur produit des journaux de connexion et d’accès. Le moteur de détection applique des règles explicables, crée des incidents et conserve les éléments qui justifient chaque alerte.
+2 Objectifs
+Construire une chaîne fonctionnelle allant de la simulation à la clôture d’un incident.
+Utiliser réellement REST pour le pilotage, gRPC pour les événements et SOAP pour le contexte métier et les réponses simulées.
+Présenter les preuves, les scores et les décisions dans un tableau de bord actualisé.
+Gérer une panne de service sans annoncer une action de protection qui n’a pas été confirmée.
+3 Périmètre de la première version
+La version attendue comprend trois scénarios déterministes, un trafic normal de référence, deux rôles applicatifs, un moteur de règles, deux types de réponses réversibles, un historique et un déploiement local avec Docker Compose. Les réponses modifient uniquement l’état des ressources de l’entreprise virtuelle.
+L’analyse repose sur des règles configurables. L’apprentissage automatique, l’analyse de paquets réseau, les agents installés sur des machines réelles et les intégrations avec des pare-feu réels constituent des extensions. Aucun objectif de détection universelle n’est fixé.
+Le planning de huit semaines présenté en fin de document est une proposition. L’effectif, les dates de soutenance et les contraintes de l’enseignant seront à renseigner lors de la validation du projet.
+
+4 Acteurs et exigences fonctionnelles
+Les comptes de la plateforme sont distincts des comptes fictifs surveillés. L’administrateur peut également disposer des permissions d’analyste, mais une action doit toujours être attribuée à son auteur.
+Acteur
+Responsabilités
+Administrateur
+Gérer les accès, les ressources fictives, les règles et les jeux de démonstration.
+Analyste
+Lancer les simulations, analyser les preuves, traiter les incidents et valider les réponses.
+Générateur
+Produire des événements reproductibles et les transmettre par gRPC.
+Service SOAP
+Fournir le contexte des comptes et ressources et exécuter les réponses simulées.
+
+ID
+Exigence obligatoire
+Validation attendue
+F01
+Authentification et autorisation par rôle.
+Un analyste ne modifie pas les règles.
+F02
+Inventaire des comptes et ressources fictifs.
+Criticité et état consultables.
+F03
+Lancement et arrêt des trois scénarios.
+Chaque exécution possède un identifiant.
+F04
+Réception, validation et déduplication des événements.
+Une retransmission ne double pas les données.
+F05
+Détection des règles R1 à R3 et calcul du score.
+Le seuil et les événements sont visibles.
+F06
+Dashboard et filtres par période, gravité et état.
+Les incidents apparaissent sans rechargement.
+F07
+Affectation et cycle de traitement des incidents.
+Chaque changement est historisé.
+F08
+Réponse validée puis exécutée par SOAP.
+Le résultat correspond à l’état du service SOAP.
+F09
+Annulation d’une réponse réversible.
+Le compte ou l’IP retrouve son état précédent.
+F10
+Journal des actions et export CSV des incidents.
+L’export respecte les filtres et permissions.
+F11
+Affichage des services indisponibles.
+Une erreur reste consultable et réessayable.
+
+Le moteur ne déclenche aucune réponse de blocage sans validation de l’analyste dans la première version. La confirmation dans l’interface présente la cible, l’effet prévu et l’incident concerné.
+
+5 Scénarios de simulation et détection
+Les seuils ci-dessous sont des paramètres pédagogiques initiaux. Ils ne constituent pas des seuils de sécurité universels. Les tests utilisent des événements fictifs identifiés par simulationId et une graine fixe pour reproduire chaque scénario.
+R1 Tentatives répétées de connexion
+Condition : au moins 20 événements AUTH_FAILURE reçus dans une fenêtre glissante de 60 secondes pour le même couple compte et IP source. L’alerte indique une suspicion de force brute. Elle référence les événements concernés et le compte ciblé.
+Démonstration : produire 19 échecs, vérifier l’absence d’alerte, puis envoyer le vingtième. Après validation de l’analyste, suspendre le compte fictif par SOAP et vérifier son nouvel état.
+R2 Volume anormal de requêtes
+Condition : au moins 100 événements REQUEST reçus en 10 secondes pour le même couple IP source et ressource. L’alerte signale un volume inhabituel à examiner. Le scénario injecte des journaux de requêtes ; il ne génère pas une véritable attaque par saturation.
+Démonstration : comparer un trafic normal et un pic simulé. L’analyste peut demander un blocage de l’IP dans la liste fictive du service SOAP. Le générateur tient compte de cette liste pour représenter les requêtes suivantes comme bloquées.
+R3 Accès refusés à une ressource sensible
+Condition : au moins 10 événements ACCESS_DENIED reçus en 60 secondes pour le même couple compte et ressource marquée sensible. L’alerte signale des tentatives d’accès répétées. La réponse proposée est une suspension du compte fictif.
+Règles communes
+Les fenêtres utilisent receivedAt, horodatage UTC de réception. À l’instant t, elles retiennent t − durée < receivedAt ≤ t. occurredAt conserve l’heure déclarée pour l’historique.
+Un même eventId est traité une seule fois. Un événement invalide est rejeté avec une raison explicite.
+Une seule alerte active existe par simulation, règle et clé de regroupement. Les nouveaux événements enrichissent ses compteurs et ses preuves.
+Les fenêtres sont isolées par simulationId. Un nouveau scénario démarre avec des fenêtres vides, sans effacer l’historique.
+Un trafic normal reste sous les seuils. Des événements valides proches des seuils servent de cas de contrôle.
+
+6 Score de risque et cycle des incidents
+Calcul du score
+Chaque incident reçoit un score de priorité compris entre 0 et 100. Le moteur additionne le poids de la règle et le contexte obtenu par SOAP. Le score sert à organiser le travail de l’analyste ; il ne représente pas une probabilité d’attaque.
+Élément
+Points
+Application
+Règle R1
+50
+Tentatives répétées de connexion.
+Règle R2
+40
+Volume anormal de requêtes.
+Règle R3
+50
+Accès refusés répétés.
+Ressource critique
++20
+Criticité renseignée dans le service SOAP.
+Compte privilégié
++20
+Compte associé à l’événement, si applicable.
+
+Score = minimum de 100 et de la somme du poids de la règle et des bonus applicables. Un bonus ne s’applique qu’une fois. Les règles distinctes produisent des incidents distincts.
+Score
+Gravité
+Exemple
+0 à 24
+Faible
+Plage réservée aux futures règles.
+25 à 49
+Moyenne
+R2 sur une ressource non critique : 40.
+50 à 79
+Élevée
+R1 sur une ressource critique : 70.
+80 à 100
+Critique
+R1, ressource critique et compte privilégié : 90.
+
+Si SOAP ne répond pas, le score de base est affiché avec la mention « contexte incomplet ». Les bonus inconnus restent explicitement non évalués. Le score est recalculé à réception du contexte, avec sa version de règle et les valeurs utilisées.
+États et responsabilité
+Un incident passe de NOUVEAU à EN_ANALYSE, puis à RESOLU ou FAUX_POSITIF. Une clôture exige un commentaire. Le statut RESOLU indique que l’analyste a terminé le traitement ; il ne prouve pas à lui seul une protection réelle.
+Les réponses ont un cycle séparé : PROPOSEE, VALIDEE, EN_COURS, puis REUSSIE, ECHEC ou A_VERIFIER. Une réponse exécutée peut devenir ANNULEE après confirmation SOAP du retour à l’état précédent. Un incident ne peut être clôturé tant qu’une réponse reste EN_COURS ou A_VERIFIER.
+
+7 Architecture et responsabilités des services
+Le navigateur utilise REST et WebSocket. Le générateur transmet ses événements par gRPC. Le noyau enrichit et traite les incidents par SOAP. Au lancement, il charge la sensibilité des ressources ; si cette préparation échoue, le lancement reste en attente. Avant chaque lot, le simulateur consulte les états via REST interne. Le noyau les actualise par SOAP ; en cas de panne pendant une simulation, il fournit les derniers états confirmés, marqués périmés, et la génération continue. La sensibilité initiale en cache permet de poursuivre R3.
+Composant
+Responsabilité
+Interfaces
+Interface web
+Dashboard, simulations, incidents, règles et validation des réponses.
+REST JSON et WebSocket vers le noyau.
+Noyau CyberShield
+Authentification, ingestion, règles, score, incidents, orchestration et audit.
+Serveur REST et gRPC ; client SOAP.
+Simulateur
+Génération reproductible du trafic normal et des scénarios.
+API REST interne de contrôle ; client gRPC.
+Ressources de sécurité
+Comptes et actifs fictifs, suspensions et liste des IP bloquées.
+Serveur SOAP contractuel.
+PostgreSQL
+Persistance séparée des données du noyau et des ressources.
+Schémas et utilisateurs SQL distincts.
+
+Déroulement d’une intervention
+L’analyste lance une simulation via REST. Le noyau crée son identifiant et commande le simulateur.
+Le simulateur publie des lots gRPC. Le noyau valide et enregistre les événements puis applique les règles.
+Lors d’une détection, le noyau crée l’incident et consulte le contexte par SOAP.
+Le dashboard reçoit la notification et recharge les détails par REST. L’analyste examine les preuves et valide une réponse.
+Le noyau journalise la demande, appelle SOAP et enregistre le résultat confirmé. Les actions et incidents sont actualisés.
+Choix technologiques proposés
+Frontend : React et Tailwind CSS. Services : Java, Spring Boot pour le noyau, Spring Web Services pour SOAP, Java gRPC et Protobuf pour les événements. Données : PostgreSQL et migrations versionnées. Exécution : Docker Compose. Tests : JUnit, Postman, SoapUI et grpcurl.
+Une base PostgreSQL locale peut héberger deux schémas, core et resources. Chaque service possède son schéma et son compte SQL. Le noyau consulte les ressources par SOAP, sans lecture directe des tables du service de ressources. Les versions exactes des dépendances seront fixées dans le dépôt au démarrage.
+
+8 Contrats de communication
+API REST et notifications
+L’API est préfixée par /api/v1. Les listes sont paginées et filtrables. Chaque erreur contient code, message et correlationId. Les dates sont en UTC au format ISO 8601.
+Opération
+Usage
+POST /auth/login
+Obtenir un jeton pour un compte de la plateforme.
+POST /simulations
+Démarrer un scénario avec type, durée et graine.
+POST /simulations/{id}/stop
+Arrêter la génération et vider les lots déjà produits.
+GET /events et GET /incidents
+Consulter les événements, incidents et filtres.
+PATCH /incidents/{id}
+Affecter l’incident ou changer son état avec commentaire.
+POST /incidents/{id}/responses
+Créer une proposition ciblée de réponse.
+POST /responses/{id}/approve
+Valider et lancer la réponse ; requête idempotente.
+POST /responses/{id}/revert
+Demander le retour à l’état antérieur.
+GET et PUT /rules/{id}
+Lire une règle ; modifier sa version en tant qu’administrateur.
+GET /incidents/export
+Exporter les incidents filtrés au format CSV.
+
+WebSocket /ws : notifications incident.created, incident.updated et response.updated. Après reconnexion, le client recharge les données REST ; les notifications ne sont pas la source de vérité.
+Contrat SOAP
+Le WSDL et le XSD définissent GetAccountContext, GetAssetContext, ExecuteResponse, GetOperationStatus et RevertResponse. Le contexte inclut les états des comptes et la liste des IP bloquées. ExecuteResponse accepte operationId, responseType et targetId. Les types sont ACCOUNT_SUSPEND et IP_BLOCK. RevertResponse possède son propre operationId et référence l’opération initiale. Une faute SOAP distingue cible inconnue, demande invalide et conflit d’état.
+Contrat gRPC
+Le fichier events.proto définit EventIngestion.PublishBatch, appel unaire répété pendant la simulation. EventBatch contient batchId, simulationId et une liste limitée à 100 événements. BatchAck retourne les eventId acceptés, déjà présents ou rejetés avec leur motif. Un accusé positif est envoyé après validation de la transaction en base. Les champs et numéros Protobuf sont versionnés sans réutiliser les numéros supprimés.
+
+9 Données et règles de cohérence
+Les identifiants sont des UUID. Un jeu initial contient deux comptes applicatifs, dix comptes fictifs surveillés et cinq ressources de criticités différentes. Les IP et identités des démonstrations sont fictives.
+Entité
+Principaux champs et relations
+PlatformUser
+id, login, passwordHash, role, enabled.
+SimulationRun
+id, scenario, seed, status, startedAt, endedAt.
+SecurityEvent
+eventId, simulationId, occurredAt, receivedAt, type, sourceIp, accountId optionnel, assetId, outcome.
+DetectionRule
+id, version, enabled, eventType, threshold, windowSeconds, baseScore.
+Incident
+id, simulationId, ruleId, ruleVersion, groupingKey, score, severity, status, contextStatus, assignedTo.
+IncidentEvidence
+incidentId et eventId ; rattachement des preuves à l’incident.
+ResponseAction
+id, incidentId, operationId, type, targetId, status, approvedBy, previousState, result, timestamps.
+AuditEntry
+id, actorId, action, entityId, correlationId, timestamp et résultat.
+MonitoredAccount
+Schéma resources : id, privileged, enabled, version.
+Asset et BlockedIp
+Schéma resources : criticité, sensibilité et état de blocage simulé.
+SoapOperation
+Schéma resources : operationId unique, demande, état antérieur et résultat.
+
+Contraintes de persistance
+SecurityEvent.eventId et ResponseAction.operationId sont uniques. Une clé déjà utilisée avec un contenu différent produit un conflit explicite.
+La base interdit plusieurs incidents actifs pour une même simulation, règle et clé de regroupement. Les preuves dupliquées sont rejetées.
+La création de l’incident et de ses preuves est transactionnelle. Un traitement interrompu après enregistrement des événements peut reprendre à partir des événements non traités.
+Le score conserve le contexte utilisé et la version de règle. Une modification de règle affecte uniquement les nouvelles simulations ; chaque simulation fige ses paramètres au démarrage.
+Une annulation SOAP vérifie la version de la cible. En cas de modification concurrente, elle retourne un conflit et conserve la demande pour examen.
+Les événements sont conservés trente jours par défaut dans la démonstration. Une purge explicite retire ensemble les événements et leurs dépendances après export éventuel. L’audit reste séparé et ne stocke aucun secret.
+
+10 Qualité sécurité et gestion des pannes
+Exigences mesurables
+ID
+Objectif de validation
+Q01
+Sur une machine de référence d’au moins 4 cœurs et 8 Go de RAM, traiter 50 événements par seconde durant 10 minutes, soit 30 000 événements valides.
+Q02
+Sur cet essai, atteindre une latence au 95e percentile inférieure à 3 secondes entre receivedAt de l’événement déclencheur et création de l’incident.
+Q03
+Mesurer séparément le délai de notification du dashboard. Objectif : moins de 2 secondes après création, hors coupure réseau.
+Q04
+Conserver tous les événements acceptés. Après retransmission, le nombre de lignes et de preuves reste identique.
+Q05
+Sur les jeux de recette fournis, détecter les trois scénarios et ne créer aucune alerte sur le trafic normal prévu.
+Q06
+Démarrer l’ensemble avec Docker Compose et un jeu de données documenté, sans installation manuelle des services.
+
+Ces valeurs sont des objectifs à mesurer, avec matériel et versions consignés dans le rapport. Les résultats sur les jeux de recette ne constituent pas une estimation des performances de détection sur un réseau réel.
+Protection de la plateforme
+Les accès REST utilisent des JWT de durée limitée et des contrôles de rôle côté serveur. Les mots de passe applicatifs sont hachés avec BCrypt. Les secrets sont fournis par variables d’environnement et exclus du dépôt. Les services internes exigent un jeton de service, transmis en métadonnée gRPC ou en en-tête HTTP SOAP. Les ports sont limités à l’environnement local de démonstration ; tout accès distant utilise TLS.
+Les entrées sont validées, les réponses XML ne permettent pas les entités externes, et les requêtes SQL sont paramétrées. Les logs excluent mots de passe et jetons. L’export CSV neutralise les cellules pouvant être interprétées comme des formules.
+Continuité du traitement
+En cas de panne gRPC, le simulateur garde les lots non acquittés, réessaie avec délai progressif et suspend la génération si son tampon de 1 000 événements est plein. Cette reprise couvre une coupure réseau ; la reprise après arrêt complet du simulateur est une extension.
+Un appel SOAP expire après 2 secondes. Si le résultat d’une action est inconnu, la réponse passe à A_VERIFIER. Le noyau consulte GetOperationStatus avec le même operationId avant toute relance. Le service SOAP conserve un résultat idempotent pour éviter les doubles effets.
+
+11 Recette et démonstration
+Les données, résultats attendus et commandes de test sont livrés avec le projet. La recette distingue la vérification des règles, la communication entre services et l’expérience utilisateur.
+Test
+Exécution et résultat attendu
+T01 Accès
+Connexion valide ; refus d’un jeton expiré ; modification de règle refusée à l’analyste.
+T02 Seuils
+R1 : 19 puis 20 événements ; R2 : 99 puis 100 ; R3 : 9 puis 10. Une alerte apparaît exactement au seuil dans chaque fenêtre.
+T03 Fenêtres
+Deux groupes séparés par une durée supérieure à la fenêtre ne sont pas additionnés. Deux simulations restent isolées.
+T04 Référence normale
+Le trafic normal prévu ne déclenche aucune règle. Les résultats sont enregistrés.
+T05 Risque
+R1 avec compte privilégié et ressource critique donne 90. Sans SOAP, le contexte est incomplet puis le score est actualisé au rétablissement.
+T06 Déduplication
+Renvoyer un lot acquitté : aucun événement, preuve ou incident actif supplémentaire.
+T07 Réponse
+Valider une suspension par REST ; constater la requête SOAP, l’état suspendu et la réussite dans l’interface.
+T08 Retour normal
+Annuler la réponse : état antérieur restauré par SOAP. Une modification concurrente provoque un conflit.
+T09 Indisponibilité
+Arrêter SOAP : erreur contrôlée. Simuler une réponse perdue après exécution : A_VERIFIER puis résultat récupéré sans double action.
+T10 Reconnexion
+Interrompre gRPC pendant 10 secondes : reprise des lots en attente et cohérence des compteurs.
+T11 Charge et export
+Exécuter Q01 à Q03, vérifier les mesures puis exporter les incidents filtrés sans fuite de secrets.
+
+Parcours de soutenance proposé
+Présenter le trafic normal, lancer R1 et ouvrir les preuves de l’incident. Montrer la réception gRPC, la consultation SOAP et l’incident REST dans Swagger. Valider une suspension et observer le résultat dans le dashboard. Annuler l’action pour retrouver l’état normal. Terminer par une panne SOAP contrôlée et la récupération de l’opération.
+La première version est recevable lorsque F01 à F11 et T01 à T11 sont vérifiés, que les écarts aux objectifs Q01 à Q03 sont mesurés et expliqués, et qu’aucun incident de recette ne provoque une action non tracée. La conformité aux objectifs de performance fait l’objet d’une validation distincte par l’encadrant.
+
+12 Organisation et livrables
+Planning prévisionnel sur huit semaines
+Période
+Travail et jalon de sortie
+Semaine 1
+Valider le périmètre, les cas d’utilisation, le modèle de données et les contrats WSDL et Protobuf.
+Semaine 2
+Mettre en place le dépôt, Compose, PostgreSQL, les migrations et les rôles applicatifs.
+Semaine 3
+Implémenter SOAP, les ressources fictives et les opérations idempotentes et réversibles.
+Semaine 4
+Implémenter le générateur, PublishBatch, la validation et la déduplication des événements.
+Semaine 5
+Développer R1 à R3, le score, les preuves et le cycle de traitement des incidents.
+Semaine 6
+Relier le dashboard, WebSocket et les réponses orchestrées ; démontrer le premier parcours complet.
+Semaine 7
+Exécuter les tests de panne, les cas limites et les mesures de charge ; corriger les écarts.
+Semaine 8
+Finaliser la recette, la documentation, les diagrammes et la démonstration reproductible.
+
+Le développement peut être réalisé seul ou en binôme. En binôme, une personne peut prendre le noyau et le dashboard, l’autre SOAP et le simulateur. Les contrats, tests d’intégration et revues sont préparés ensemble. Cette répartition reste à adapter à l’effectif réel.
+Livrables attendus
+Code source versionné, README, commandes de démarrage, variables d’exemple et migrations.
+Contrats OpenAPI, WSDL et XSD, fichier events.proto et clients de test.
+Diagrammes UML de cas d’utilisation, de composants, de classes et de séquence pour le traitement d’un incident et la reprise après panne SOAP.
+Jeux de données et scénarios reproductibles, collections Postman, requêtes SoapUI et commandes grpcurl.
+Rapport de recette, mesures de latence et de charge, captures du parcours et support de soutenance.
+Extensions possibles
+Après validation du socle : modèle d’anomalies évalué sur des données séparées, réponses automatiques limitées par une politique, reprise persistante du simulateur ou ingestion de journaux issus d’une application de test.
+Références techniques
+OWASP Logging Cheat Sheet — principes de journalisation et protection des données de logs. https://cheatsheetseries.owasp.org/cheatsheets/Logging_Cheat_Sheet.html
+gRPC Core concepts — types d’appels, contrats et cycle de vie. https://grpc.io/docs/what-is-grpc/core-concepts/
+Spring Web Services Reference — services SOAP et développement à partir du contrat. https://docs.spring.io/spring-ws/docs/current/reference/html/
+Consultation le 15 octobre 2026. Les seuils, scores et objectifs chiffrés sont des choix de conception du projet.

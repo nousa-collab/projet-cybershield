@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/shield.svg" />
+    <meta name="theme-color" content="#06040f" />
+    <script>
+      // Resolve before styles or React load, including blocked/corrupted storage.
+      ;(() => {
+        let preference = 'system'
+        try {
+          const stored = JSON.parse(localStorage.getItem('cybershield-theme') || 'null')
+          if (stored?.version === 1 && ['light', 'dark'].includes(stored?.state?.preference))
+            preference = stored.state.preference
+        } catch {
+          /* Use the system preference when storage is unavailable. */
+        }
+        const theme =
+          preference === 'system'
+            ? matchMedia('(prefers-color-scheme: dark)').matches
+              ? 'dark'
+              : 'light'
+            : preference
+        const root = document.documentElement
+        root.dataset.theme = theme
+        root.style.colorScheme = theme
+        root.style.backgroundColor = theme === 'dark' ? '#06040f' : '#f7f5ff'
+        document.querySelector('meta[name="theme-color"]').content =
+          theme === 'dark' ? '#06040f' : '#f7f5ff'
+      })()
+    </script>
+    <meta
+      name="description"
+      content="CyberShield X — an explainable cybersecurity simulation and incident response command center."
+    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CyberShield X · Cyber Defense Command Center</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

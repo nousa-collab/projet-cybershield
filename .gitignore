@@ -1,0 +1,23 @@
+# Frontend (Node.js/Angular/React)
+node_modules/
+dist/
+build/
+.env
+
+# Backend (Java/Spring Boot)
+target/
+*.class
+.mvn/
+mvnw
+mvnw.cmd
+
+# IDE and OS files
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Documents (Optional: uncomment the next two lines if you don't want to upload your PDF/DOCX)
+# *.pdf
+# *.docx

@@ -1,0 +1,203 @@
+/* Shared semantic colors. Layout and motion stay in their existing feature styles. */
+:root,
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #06040f;
+  --sidebar: #0c081a;
+  --secondary: #0c081a;
+  --panel: #151027;
+  --surface: #1d1533;
+  --input: #0e081a;
+  --hover: #291d43;
+  --line: #332647;
+  --line-strong: #59436e;
+  --text: #f5f3ff;
+  --text-secondary: #c8b9de;
+  --muted: #a99cc5;
+  --primary: #8b5cf6;
+  --accent: #c084fc;
+  --electric: #a855f7;
+  --lavender: #c084fc;
+  --soft-violet: #a78bfa;
+  --purple: #a855f7;
+  --red: #ff365a;
+  --amber: #ffb020;
+  --green: #00e6a8;
+  --on-primary: #0c081a;
+  --button-bg: #a78bfa;
+  --button-hover: #c4b5fd;
+  --chart-low: #a78bfa;
+  --chart-medium: #c084fc;
+  --shadow: #000000;
+  --backdrop: #06030dc7;
+  --sheen: #ffffff;
+}
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #f7f5ff;
+  --sidebar: #ffffff;
+  --secondary: #f1ebfa;
+  --panel: #ffffff;
+  --surface: #f2edfc;
+  --input: #fcfaff;
+  --hover: #eee6fb;
+  --line: #e1d8ef;
+  --line-strong: #b9a5d2;
+  --text: #201437;
+  --text-secondary: #57426f;
+  --muted: #68577e;
+  --primary: #6d28d9;
+  --accent: #7c3aed;
+  --electric: #7c3aed;
+  --lavender: #6d28d9;
+  --soft-violet: #6d28d9;
+  --purple: #7c3aed;
+  --red: #be123c;
+  --amber: #924800;
+  --green: #047857;
+  --on-primary: #ffffff;
+  --button-bg: #6d28d9;
+  --button-hover: #5b21b6;
+  --chart-low: #8b5cf6;
+  --chart-medium: #9333ea;
+  --shadow: #32174a1f;
+  --backdrop: #2014375c;
+  --sheen: #6d28d9;
+}
+/* Theme transitions begin only after the first paint. Reduced motion wins. */
+html[data-theme-ready='true'] body,
+html[data-theme-ready='true']
+  :where(
+    .sidebar,
+    .topbar,
+    .panel,
+    .stat-card,
+    .dialog,
+    .dialog-heading,
+    .button,
+    input,
+    select,
+    textarea,
+    th,
+    td,
+    .stream-row,
+    .login-story,
+    .login-form-section
+  ) {
+  transition:
+    background-color 220ms ease,
+    color 220ms ease,
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+.sidebar {
+  background: var(--sidebar);
+}
+html[data-theme-ready='true']
+  :where(.network-svg, .recharts-wrapper)
+  :where(path, circle, rect, text, stop) {
+  transition:
+    fill 220ms ease,
+    stroke 220ms ease,
+    stop-color 220ms ease,
+    color 220ms ease;
+}
+.topbar {
+  background: color-mix(in srgb, var(--sidebar) 94%, transparent);
+}
+.button-primary {
+  background: var(--button-bg);
+  border-color: var(--button-bg);
+  color: var(--on-primary);
+}
+.button-primary:hover:not(:disabled) {
+  background: var(--button-hover);
+  border-color: var(--button-hover);
+}
+.dialog::backdrop {
+  background: var(--backdrop);
+}
+.theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  flex-shrink: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--accent);
+  background: var(--panel);
+  transition:
+    border-color 180ms,
+    background-color 220ms,
+    box-shadow 180ms;
+}
+.theme-toggle:hover {
+  background: var(--hover);
+  border-color: var(--accent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--primary) 12%, transparent);
+}
+.theme-toggle-orbit {
+  position: relative;
+  display: block;
+  width: 18px;
+  height: 18px;
+}
+.theme-toggle-orbit > svg {
+  position: absolute;
+  inset: 0;
+  transition:
+    transform 320ms cubic-bezier(0.2, 0.7, 0.2, 1),
+    opacity 180ms;
+}
+.theme-sun {
+  opacity: 0;
+  transform: rotate(-90deg) scale(0.5);
+}
+.theme-moon {
+  opacity: 1;
+  transform: rotate(0) scale(1);
+}
+html[data-theme='light'] .theme-sun {
+  opacity: 1;
+  transform: rotate(0) scale(1);
+}
+html[data-theme='light'] .theme-moon {
+  opacity: 0;
+  transform: rotate(90deg) scale(0.5);
+}
+.login-page {
+  position: relative;
+}
+.login-theme-toggle {
+  position: absolute;
+  top: 24px;
+  right: 26px;
+  z-index: 2;
+}
+.settings-option > .select-field {
+  flex-shrink: 0;
+}
+@media (max-width: 760px) {
+  .theme-toggle {
+    width: 29px;
+    height: 29px;
+  }
+  .settings-option:has(select) {
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+}
+html[data-reduce-motion='true'] *,
+html[data-reduce-motion='true'] *::before,
+html[data-reduce-motion='true'] *::after {
+  transition-duration: 0s !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+  }
+}

@@ -1,0 +1,46 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: simulator-service
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  flyway:
+    enabled: true
+grpc:
+  server:
+    port: 9090
+management:
+  server:
+    port: 8082
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics
+cybershield:
+  service-token: ${SERVICE_TOKEN}
+  resources:
+    url: ${RESOURCE_URL}
+    connect-timeout: 1s
+    read-timeout: 2s
+resilience4j:
+  circuitbreaker:
+    instances:
+      resources:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 15s
+logging:
+  pattern:
+    console: "%d{ISO8601} %-5level [%X{correlationId:-}] %logger{36} - %msg%n"

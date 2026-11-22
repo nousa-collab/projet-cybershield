@@ -1,0 +1,78 @@
+{
+  "baseURL": "http://127.0.0.1:4173",
+  "theme": "dark",
+  "checks": [
+    {
+      "path": "/",
+      "violations": [],
+      "passed": true
+    },
+    {
+      "path": "/threat-map",
+      "violations": [],
+      "passed": true
+    },
+    {
+      "path": "/simulations",
+      "violations": [],
+      "passed": true
+    },
+    {
+      "path": "/events",
+      "violations": [],
+      "passed": true
+    },
+    {
+      "path": "/incidents",
+      "violations": [],
+      "passed": true
+    },
+    {
+      "path": "/investigation-sample",
+      "violations": [],
+      "passed": true
+    },
+    {
+      "path": "/network",
+      "violations": [],
+      "passed": true
+    },
+    {
+      "path": "/responses",
+      "violations": [],
+      "passed": true
+    },
+    {
+      "path": "/resources",
+      "violations": [],
+      "passed": true
+    },
+    {
+      "path": "/rules",
+      "violations": [],
+      "passed": true
+    },
+    {
+      "path": "/audit",
+      "violations": [],
+      "passed": true
+    },
+    {
+      "path": "/health",
+      "violations": [],
+      "passed": true
+    },
+    {
+      "path": "/settings",
+      "violations": [],
+      "passed": true
+    },
+    {
+      "path": "/login",
+      "violations": [],
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "passed": true
+}

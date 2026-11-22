@@ -1,0 +1,400 @@
+{
+  "baseURL": "http://127.0.0.1:4173",
+  "theme": "dark",
+  "checks": [
+    {
+      "path": "/",
+      "width": 360,
+      "content": 360,
+      "viewport": 360,
+      "passed": true
+    },
+    {
+      "path": "/simulations",
+      "width": 360,
+      "content": 360,
+      "viewport": 360,
+      "passed": true
+    },
+    {
+      "path": "/events",
+      "width": 360,
+      "content": 360,
+      "viewport": 360,
+      "passed": true
+    },
+    {
+      "path": "/incidents",
+      "width": 360,
+      "content": 360,
+      "viewport": 360,
+      "passed": true
+    },
+    {
+      "path": "/investigation-sample",
+      "width": 360,
+      "content": 360,
+      "viewport": 360,
+      "passed": true
+    },
+    {
+      "path": "/responses",
+      "width": 360,
+      "content": 360,
+      "viewport": 360,
+      "passed": true
+    },
+    {
+      "path": "/resources",
+      "width": 360,
+      "content": 360,
+      "viewport": 360,
+      "passed": true
+    },
+    {
+      "path": "/rules",
+      "width": 360,
+      "content": 360,
+      "viewport": 360,
+      "passed": true
+    },
+    {
+      "path": "/audit",
+      "width": 360,
+      "content": 360,
+      "viewport": 360,
+      "passed": true
+    },
+    {
+      "path": "/health",
+      "width": 360,
+      "content": 360,
+      "viewport": 360,
+      "passed": true
+    },
+    {
+      "path": "/threat-map",
+      "width": 360,
+      "content": 360,
+      "viewport": 360,
+      "passed": true
+    },
+    {
+      "path": "/network",
+      "width": 360,
+      "content": 360,
+      "viewport": 360,
+      "passed": true
+    },
+    {
+      "path": "/settings",
+      "width": 360,
+      "content": 360,
+      "viewport": 360,
+      "passed": true
+    },
+    {
+      "path": "/login",
+      "width": 360,
+      "content": 360,
+      "viewport": 360,
+      "passed": true
+    },
+    {
+      "path": "/",
+      "width": 768,
+      "content": 768,
+      "viewport": 768,
+      "passed": true
+    },
+    {
+      "path": "/simulations",
+      "width": 768,
+      "content": 768,
+      "viewport": 768,
+      "passed": true
+    },
+    {
+      "path": "/events",
+      "width": 768,
+      "content": 768,
+      "viewport": 768,
+      "passed": true
+    },
+    {
+      "path": "/incidents",
+      "width": 768,
+      "content": 768,
+      "viewport": 768,
+      "passed": true
+    },
+    {
+      "path": "/investigation-sample",
+      "width": 768,
+      "content": 768,
+      "viewport": 768,
+      "passed": true
+    },
+    {
+      "path": "/responses",
+      "width": 768,
+      "content": 768,
+      "viewport": 768,
+      "passed": true
+    },
+    {
+      "path": "/resources",
+      "width": 768,
+      "content": 768,
+      "viewport": 768,
+      "passed": true
+    },
+    {
+      "path": "/rules",
+      "width": 768,
+      "content": 768,
+      "viewport": 768,
+      "passed": true
+    },
+    {
+      "path": "/audit",
+      "width": 768,
+      "content": 768,
+      "viewport": 768,
+      "passed": true
+    },
+    {
+      "path": "/health",
+      "width": 768,
+      "content": 768,
+      "viewport": 768,
+      "passed": true
+    },
+    {
+      "path": "/threat-map",
+      "width": 768,
+      "content": 768,
+      "viewport": 768,
+      "passed": true
+    },
+    {
+      "path": "/network",
+      "width": 768,
+      "content": 768,
+      "viewport": 768,
+      "passed": true
+    },
+    {
+      "path": "/settings",
+      "width": 768,
+      "content": 768,
+      "viewport": 768,
+      "passed": true
+    },
+    {
+      "path": "/login",
+      "width": 768,
+      "content": 768,
+      "viewport": 768,
+      "passed": true
+    },
+    {
+      "path": "/",
+      "width": 1024,
+      "content": 1024,
+      "viewport": 1024,
+      "passed": true
+    },
+    {
+      "path": "/simulations",
+      "width": 1024,
+      "content": 1024,
+      "viewport": 1024,
+      "passed": true
+    },
+    {
+      "path": "/events",
+      "width": 1024,
+      "content": 1024,
+      "viewport": 1024,
+      "passed": true
+    },
+    {
+      "path": "/incidents",
+      "width": 1024,
+      "content": 1024,
+      "viewport": 1024,
+      "passed": true
+    },
+    {
+      "path": "/investigation-sample",
+      "width": 1024,
+      "content": 1024,
+      "viewport": 1024,
+      "passed": true
+    },
+    {
+      "path": "/responses",
+      "width": 1024,
+      "content": 1024,
+      "viewport": 1024,
+      "passed": true
+    },
+    {
+      "path": "/resources",
+      "width": 1024,
+      "content": 1024,
+      "viewport": 1024,
+      "passed": true
+    },
+    {
+      "path": "/rules",
+      "width": 1024,
+      "content": 1024,
+      "viewport": 1024,
+      "passed": true
+    },
+    {
+      "path": "/audit",
+      "width": 1024,
+      "content": 1024,
+      "viewport": 1024,
+      "passed": true
+    },
+    {
+      "path": "/health",
+      "width": 1024,
+      "content": 1024,
+      "viewport": 1024,
+      "passed": true
+    },
+    {
+      "path": "/threat-map",
+      "width": 1024,
+      "content": 1024,
+      "viewport": 1024,
+      "passed": true
+    },
+    {
+      "path": "/network",
+      "width": 1024,
+      "content": 1024,
+      "viewport": 1024,
+      "passed": true
+    },
+    {
+      "path": "/settings",
+      "width": 1024,
+      "content": 1024,
+      "viewport": 1024,
+      "passed": true
+    },
+    {
+      "path": "/login",
+      "width": 1024,
+      "content": 1024,
+      "viewport": 1024,
+      "passed": true
+    },
+    {
+      "path": "/",
+      "width": 1440,
+      "content": 1440,
+      "viewport": 1440,
+      "passed": true
+    },
+    {
+      "path": "/simulations",
+      "width": 1440,
+      "content": 1440,
+      "viewport": 1440,
+      "passed": true
+    },
+    {
+      "path": "/events",
+      "width": 1440,
+      "content": 1440,
+      "viewport": 1440,
+      "passed": true
+    },
+    {
+      "path": "/incidents",
+      "width": 1440,
+      "content": 1440,
+      "viewport": 1440,
+      "passed": true
+    },
+    {
+      "path": "/investigation-sample",
+      "width": 1440,
+      "content": 1440,
+      "viewport": 1440,
+      "passed": true
+    },
+    {
+      "path": "/responses",
+      "width": 1440,
+      "content": 1440,
+      "viewport": 1440,
+      "passed": true
+    },
+    {
+      "path": "/resources",
+      "width": 1440,
+      "content": 1440,
+      "viewport": 1440,
+      "passed": true
+    },
+    {
+      "path": "/rules",
+      "width": 1440,
+      "content": 1440,
+      "viewport": 1440,
+      "passed": true
+    },
+    {
+      "path": "/audit",
+      "width": 1440,
+      "content": 1440,
+      "viewport": 1440,
+      "passed": true
+    },
+    {
+      "path": "/health",
+      "width": 1440,
+      "content": 1440,
+      "viewport": 1440,
+      "passed": true
+    },
+    {
+      "path": "/threat-map",
+      "width": 1440,
+      "content": 1440,
+      "viewport": 1440,
+      "passed": true
+    },
+    {
+      "path": "/network",
+      "width": 1440,
+      "content": 1440,
+      "viewport": 1440,
+      "passed": true
+    },
+    {
+      "path": "/settings",
+      "width": 1440,
+      "content": 1440,
+      "viewport": 1440,
+      "passed": true
+    },
+    {
+      "path": "/login",
+      "width": 1440,
+      "content": 1440,
+      "viewport": 1440,
+      "passed": true
+    }
+  ],
+  "errors": [],
+  "passed": true
+}

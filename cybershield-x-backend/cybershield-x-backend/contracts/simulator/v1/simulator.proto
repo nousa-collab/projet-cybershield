@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package cybershield.simulator.v1;
+
+option java_multiple_files = true;
+option java_package = "com.cybershield.simulator.v1";
+option java_outer_classname = "SimulatorProto";
+
+import "google/protobuf/timestamp.proto";
+
+service SimulatorService {
+  rpc StartSimulation(StartSimulationRequest) returns (SimulationStatus);
+  rpc StopSimulation(StopSimulationRequest) returns (SimulationStatus);
+  rpc GetSimulation(GetSimulationRequest) returns (SimulationStatus);
+  rpc StreamEvents(StreamEventsRequest) returns (stream SecurityEventMsg);
+}
+
+enum Scenario {
+  SCENARIO_UNSPECIFIED = 0;
+  SCENARIO_NORMAL = 1;
+  SCENARIO_BRUTE_FORCE = 2;
+  SCENARIO_REQUEST_SPIKE = 3;
+  SCENARIO_ACCESS_DENIED = 4;
+}
+
+enum SimState {
+  SIM_STATE_UNSPECIFIED = 0;
+  SIM_RUNNING = 1;
+  SIM_STOPPED = 2;
+  SIM_COMPLETED = 3;
+}
+
+enum EventType {
+  EVENT_TYPE_UNSPECIFIED = 0;
+  EVENT_AUTH_FAILURE = 1;
+  EVENT_REQUEST = 2;
+  EVENT_ACCESS_DENIED = 3;
+}
+
+enum Outcome {
+  OUTCOME_UNSPECIFIED = 0;
+  OUTCOME_SUCCESS = 1;
+  OUTCOME_FAILURE = 2;
+  OUTCOME_BLOCKED = 3;
+}
+
+message StartSimulationRequest {
+  string simulation_id = 1;   // UUID created by the core (idempotency key)
+  Scenario scenario = 2;
+  int64 seed = 3;
+  int32 duration_seconds = 4;
+}
+
+message StopSimulationRequest { string simulation_id = 1; }
+message GetSimulationRequest { string simulation_id = 1; }
+
+message SimulationStatus {
+  string simulation_id = 1;
+  SimState state = 2;
+  int64 generated_count = 3;
+}
+
+message StreamEventsRequest {
+  string simulation_id = 1;
+  int64 after_sequence = 2;   // resume after the last sequence validated by the core
+}
+
+message SecurityEventMsg {
+  string event_id = 1;
+  string simulation_id = 2;
+  int64 sequence = 3;
+  google.protobuf.Timestamp occurred_at = 4;
+  EventType type = 5;
+  string source_ip = 6;
+  optional string account_id = 7;
+  string asset_id = 8;
+  Outcome outcome = 9;
+}

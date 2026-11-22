@@ -1,0 +1,150 @@
+name: cybershield-x
+
+services:
+  core-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${CORE_DB_NAME}
+      POSTGRES_USER: ${CORE_DB_USER}
+      POSTGRES_PASSWORD: ${CORE_DB_PASSWORD}
+    volumes: [pgdata-core:/var/lib/postgresql/data]
+    networks: [cybershield-net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${CORE_DB_USER} -d ${CORE_DB_NAME}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  simulator-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${SIMULATOR_DB_NAME}
+      POSTGRES_USER: ${SIMULATOR_DB_USER}
+      POSTGRES_PASSWORD: ${SIMULATOR_DB_PASSWORD}
+    volumes: [pgdata-simulator:/var/lib/postgresql/data]
+    networks: [cybershield-net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${SIMULATOR_DB_USER} -d ${SIMULATOR_DB_NAME}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  resource-db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: ${RESOURCE_DB_NAME}
+      POSTGRES_USER: ${RESOURCE_DB_USER}
+      POSTGRES_PASSWORD: ${RESOURCE_DB_PASSWORD}
+    volumes: [pgdata-resource:/var/lib/postgresql/data]
+    networks: [cybershield-net]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${RESOURCE_DB_USER} -d ${RESOURCE_DB_NAME}"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  resource-service:
+    build:
+      context: .
+      dockerfile: resource-service/Dockerfile
+    environment:
+      DB_URL: jdbc:postgresql://resource-db:5432/${RESOURCE_DB_NAME}
+      DB_USERNAME: ${RESOURCE_DB_USER}
+      DB_PASSWORD: ${RESOURCE_DB_PASSWORD}
+      SERVICE_TOKEN: ${SERVICE_TOKEN}
+    networks: [cybershield-net]
+    depends_on:
+      resource-db: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8083/actuator/health/readiness || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+
+  simulator-service:
+    build:
+      context: .
+      dockerfile: simulator-service/Dockerfile
+    environment:
+      DB_URL: jdbc:postgresql://simulator-db:5432/${SIMULATOR_DB_NAME}
+      DB_USERNAME: ${SIMULATOR_DB_USER}
+      DB_PASSWORD: ${SIMULATOR_DB_PASSWORD}
+      SERVICE_TOKEN: ${SERVICE_TOKEN}
+      RESOURCE_URL: http://resource-service:8083/ws
+    networks: [cybershield-net]
+    depends_on:
+      simulator-db: { condition: service_healthy }
+      resource-service: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8082/actuator/health/readiness || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 40s
+
+  incident-service:
+    build:
+      context: .
+      dockerfile: incident-service/Dockerfile
+    environment:
+      DB_URL: jdbc:postgresql://core-db:5432/${CORE_DB_NAME}
+      DB_USERNAME: ${CORE_DB_USER}
+      DB_PASSWORD: ${CORE_DB_PASSWORD}
+      SERVICE_TOKEN: ${SERVICE_TOKEN}
+      JWT_SECRET: ${JWT_SECRET}
+      JWT_TTL_SECONDS: ${JWT_TTL_SECONDS}
+      SIMULATOR_HOST: simulator-service
+      RESOURCE_URL: http://resource-service:8083/ws
+      ADMIN_LOGIN: ${ADMIN_LOGIN}
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      ANALYST_LOGIN: ${ANALYST_LOGIN}
+      ANALYST_PASSWORD: ${ANALYST_PASSWORD}
+    networks: [cybershield-net]
+    depends_on:
+      core-db: { condition: service_healthy }
+      simulator-service: { condition: service_healthy }
+      resource-service: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8081/actuator/health/readiness || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+      start_period: 60s
+
+  gateway:
+    build:
+      context: .
+      dockerfile: gateway/Dockerfile
+    environment:
+      JWT_SECRET: ${JWT_SECRET}
+      INCIDENT_URL: http://incident-service:8081
+      WS_INCIDENT_URL: ws://incident-service:8081
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
+    ports: ["${GATEWAY_PORT:-8080}:8080"]
+    networks: [cybershield-net]
+    depends_on:
+      incident-service: { condition: service_healthy }
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:8080/actuator/health/readiness || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports: ["${FRONTEND_PORT:-3000}:80"]
+    networks: [cybershield-net]
+    depends_on:
+      gateway: { condition: service_healthy }
+
+networks:
+  cybershield-net:
+    driver: bridge
+
+volumes:
+  pgdata-core:
+  pgdata-simulator:
+  pgdata-resource:

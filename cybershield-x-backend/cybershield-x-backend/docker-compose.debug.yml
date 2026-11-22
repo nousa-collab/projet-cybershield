@@ -1,0 +1,16 @@
+# Optional override to publish gRPC and SOAP ports for grpcurl and SoapUI
+# Usage: docker compose -f docker-compose.yml -f docker-compose.debug.yml up
+
+services:
+  simulator-service:
+    ports:
+      - "9090:9090"
+      - "8082:8082"
+
+  resource-service:
+    ports:
+      - "8083:8083"
+
+  incident-service:
+    ports:
+      - "8081:8081"

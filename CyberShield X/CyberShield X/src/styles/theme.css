@@ -1,0 +1,12 @@
+@import 'tailwindcss';
+@import './base.css';
+@import './shell.css';
+@import './dashboard.css';
+@import './controls.css';
+@import './workflows.css';
+@import './management.css';
+@import './auth.css';
+@import './responsive.css';
+@import './enhancements.css';
+@import './purple-soc.css';
+@import './palettes.css';

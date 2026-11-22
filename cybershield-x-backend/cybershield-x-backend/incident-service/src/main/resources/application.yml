@@ -1,0 +1,70 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: incident-service
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+  flyway:
+    enabled: true
+  jackson:
+    serialization:
+      write-dates-as-timestamps: false
+grpc:
+  client:
+    simulator:
+      address: static://${SIMULATOR_HOST:simulator-service}:${SIMULATOR_GRPC_PORT:9090}
+      negotiationType: PLAINTEXT
+cybershield:
+  jwt:
+    secret: ${JWT_SECRET}
+    ttl-seconds: ${JWT_TTL_SECONDS:3600}
+  service-token: ${SERVICE_TOKEN}
+  bootstrap:
+    admin-login: ${ADMIN_LOGIN:admin}
+    admin-password: ${ADMIN_PASSWORD:}
+    analyst-login: ${ANALYST_LOGIN:analyst}
+    analyst-password: ${ANALYST_PASSWORD:}
+  resources:
+    url: ${RESOURCE_URL}
+    connect-timeout: 1s
+    read-timeout: 2s
+resilience4j:
+  circuitbreaker:
+    instances:
+      resources:
+        sliding-window-size: 10
+        minimum-number-of-calls: 5
+        failure-rate-threshold: 50
+        wait-duration-in-open-state: 15s
+        ignore-exceptions:
+          - com.cybershield.incident.resources.ResourceFaultException
+  retry:
+    instances:
+      resources:
+        max-attempts: 3
+        wait-duration: 200ms
+        enable-exponential-backoff: true
+        retry-exceptions:
+          - com.cybershield.incident.resources.ResourceUnavailableException
+management:
+  endpoint:
+    health:
+      probes:
+        enabled: true
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+logging:
+  pattern:
+    console: "%d{ISO8601} %-5level [%X{correlationId:-}] %logger{36} - %msg%n"
